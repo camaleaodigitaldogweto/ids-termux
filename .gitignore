@@ -1,0 +1,7 @@
+ids.log
+ids.log.sig
+bloqueados.txt
+relatorio.md
+alertas.csv
+chave_lacre.pem
+*.pem
