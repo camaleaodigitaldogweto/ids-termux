@@ -9,7 +9,7 @@ Simula o fluxo de um SOC: detectar, bloquear, classificar e proteger o registro.
 |---|---|---|
 | Detectar e bloquear (IDS/IPS) | `ids.py` | Servidor na porta 8080 que detecta varredura e bloqueia o IP com 403 e alerta no celular |
 | Triagem | `triagem.py` | Lê o log, classifica cada alerta no MITRE ATT&CK, dá gravidade e gera relatório |
-| Integridade do log | `lacre.sh` | Assina o log com ML-DSA-65 (NIST FIPS 204, pós-quântico) e confere se alguem mexeu |
+| Integridade do log | `lacre.sh` | Assina o log com ML-DSA-65 (NIST FIPS 204, pós-quântico) e confere se alguém mexeu |
 
 ## O que o IDS detecta
 - Caminhos sensíveis: /.env, /.git, /admin, /wp-login, /phpmyadmin, /etc/passwd
