@@ -1,30 +1,53 @@
 # Mini-SOC no Android (Termux)
 
 Laboratório de defesa feito no celular, só com ferramentas abertas e custo zero.
-Simula o fluxo de um SOC: detectar, bloquear, classificar e proteger o registro.
+Simula o fluxo de trabalho de um analista de SOC N1: **detectar, bloquear, classificar e proteger o registro**.
+
+> **Em resumo:** IDS/IPS em Python, triagem de alertas com MITRE ATT&CK, relatório para escalonamento e log assinado com criptografia pós-quântica (ML-DSA-65). Roda no Android, sem root, como serviço supervisionado.
 
 ## As três partes
 
 | Parte | Arquivo | O que faz |
 |---|---|---|
-| Detectar e bloquear (IDS/IPS) | `ids.py` | Servidor na porta 8080 que detecta varredura e bloqueia o IP com 403 e alerta no celular |
+| Detectar e bloquear (IDS/IPS) | `ids.py` | Servidor local que reconhece sinais de varredura, bloqueia a origem e avisa no celular |
 | Triagem | `triagem.py` | Lê o log, classifica cada alerta no MITRE ATT&CK, dá gravidade e gera relatório |
-| Integridade do log | `lacre.sh` | Assina o log com ML-DSA-65 (NIST FIPS 204, pós-quântico) e confere se alguém mexeu |
+| Integridade do log | `lacre.sh` | Assina o log com ML-DSA-65 (NIST FIPS 204) e mostra se alguém mexeu nele |
 
-## O que o IDS detecta
-- Caminhos sensíveis: /.env, /.git, /admin, /wp-login, /phpmyadmin, /etc/passwd
-- Ferramentas de varredura e robôs de IA pelo User-Agent: sqlmap, nikto, nmap, nuclei, masscan, gobuster e outros
-- Volume: mais de 30 acessos ou 10 erros 404 em 60 segundos
+## O que o IDS observa
+- Pedidos a caminhos sensíveis (arquivos de configuração, painéis de administração)
+- Ferramentas de varredura conhecidas, identificadas pelo User-Agent
+- Volume fora do normal: excesso de acessos ou de erros 404 em pouco tempo
+
+Os limites de volume ficam no topo do `ids.py` e podem ser ajustados.
 
 ## Triagem MITRE ATT&CK
 
-| Sinal | Tecnica | Gravidade |
+| Sinal | Técnica | Gravidade |
 |---|---|---|
 | Ferramenta de varredura | T1595.002 | Alta |
-| /.env ou /.git | T1552.001 | Alta |
-| /etc/passwd | T1083 | Alta |
-| Outros caminhos e muitos 404 | T1595.003 | Média |
-| Muitos acessos | T1499 | Média |
+| Busca de segredos em arquivos | T1552.001 | Alta |
+| Descoberta de arquivos do sistema | T1083 | Alta |
+| Varredura por lista de palavras | T1595.003 | Média |
+| Excesso de acessos | T1499 | Média |
+
+## Exemplo de saída
+
+Alerta registrado pelo IDS (teste no próprio aparelho):
+
+    02/12 10:20:01 BLOQUEADO 127.0.0.1 - agente nikto
+
+Relatório da triagem:
+
+    # Relatorio de triagem
+    Total de alertas: 1
+    Alta: 1 | Media: 0 | Baixa: 0
+    ## Tecnicas MITRE ATT&CK vistas
+    - T1595.002 Varredura de vulnerabilidades: 1
+
+Lacre do log:
+
+    bash lacre.sh conferir   ->  Signature Verified Successfully
+    (log alterado)           ->  Signature Verification Failure
 
 ## Como testar
 Requisitos: Termux, `pkg install python openssl-tool termux-api`
@@ -36,17 +59,18 @@ Requisitos: Termux, `pkg install python openssl-tool termux-api`
     bash lacre.sh selar
     bash lacre.sh conferir
 
-Teste do lacre: acrescente uma linha falsa no `ids.log` e rode `bash lacre.sh conferir`.
-O resultado muda de "Signature Verified Successfully" para "Signature Verification Failure".
-
-## Limites
-- Sem root, o Android não tem firewall do sistema: o bloqueio vale só para o servidor do script.
-- O servidor ouve apenas o próprio aparelho (127.0.0.1).
-- Quem tiver o celular e a chave secreta pode reassinar o log. A chave nunca vai para o repositório.
+## Escopo e cuidados
+- Ambiente de estudo: o servidor ouve só o próprio aparelho (127.0.0.1), nada fica exposto na rede.
+- O bloqueio age dentro do script; não altera o firewall do sistema.
+- Logs, lista de bloqueios e chaves ficam fora do repositório (`.gitignore`). A chave secreta nunca é publicada.
 
 ## Aviso
 Projeto de estudo. Use apenas em ambiente próprio.
 
 ## O que pratiquei
 Detecção por assinatura e por volume, resposta automática (IPS), triagem de alertas
-com MITRE ATT&CK, criptografia pós-quântica e cuidado com dados sensíveis.
+com MITRE ATT&CK, relatório para escalonamento N1 → N2, criptografia pós-quântica,
+Linux/Termux e cuidado com dados sensíveis.
+
+## Autor
+Roberto Marques de Jesus · Licença MIT
